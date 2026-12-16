@@ -1,17 +1,20 @@
 import './style.scss';
 import Add from '../../../../shared/assets/icons/add.svg?react';
-import { AddEditTaskModal } from '../AddEditTaskModal/AddEditTaskModal.tsx';
-import { Button } from '../../../../shared/UI/Button/Button.tsx';
-import { DeleteModal } from '../DeleteModal/DeleteModal.tsx';
-import { TaskCard } from '../TaskCard/TaskCard.tsx';
-import { taskList } from '../../serverData/taskList.ts';
+import { AddEditTaskModal } from '../AddEditTaskModal/AddEditTaskModal';
+import { Button } from '../../../../shared/UI/Button/Button';
+import { DeleteModal } from '../DeleteModal/DeleteModal';
+import { TaskCard } from '../TaskCard/TaskCard';
 import { useState } from 'react';
-import { TTask } from '../../models/types.tsx';
+import { useDispatch, useSelector } from 'react-redux';
+import { TTask } from '../../models/types';
+import { TRootState } from '../Store/store';
+import { addTask, deleteTask, editTask } from '../Store/todoSlice';
 
 
 export const TodoList = () => {
 
-    const [tasks, setTasks] = useState(taskList)
+    const tasks=useSelector((state: TRootState)=>state.todos.todos)
+    const dispatch=useDispatch()
 
     const [isOpenAddModal, setIsOpenAddModal] = useState(false)
     const [isOpenEditModal, setIsOpenEditModal] = useState(false)
@@ -49,29 +52,19 @@ export const TodoList = () => {
 
     const handleDeleteTask = () => {
         if (taskToDelete) {
-            setTasks(prev =>
-                prev.filter(task => task.id !== taskToDelete.id))
-
+           dispatch(deleteTask(taskToDelete.id))
             closeDeleteModal()
         }
     }
 
 
     const handleAddTask = (taskData: Omit<TTask, "id" | "progress">) => {
-        const newTask = {
-            ...taskData,
-            id: Date.now(),
-            progress: 0
-        }
-        setTasks(prev => [newTask, ...prev])
+        dispatch(addTask(taskData))
         closeAddEditModal()
     }
 
     const handleEditTask = (taskData: TTask) => {
-        setTasks(prev => prev.map(task =>
-            task.id === taskData.id
-                ? { ...task, ...taskData } : task
-        ))
+        dispatch(editTask(taskData))
         closeAddEditModal()
     }
 
